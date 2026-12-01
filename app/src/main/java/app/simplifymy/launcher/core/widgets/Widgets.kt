@@ -2,11 +2,13 @@ package app.simplifymy.launcher.core.widgets
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityOptions
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -99,13 +101,16 @@ class Widgets(context: Context) {
 
     fun allocate(): Int = host.allocateAppWidgetId()
 
-    fun reconfigurable(id: Int): Boolean = info(id)?.let {
+    fun reconfigurable(id: Int): Boolean = id >= 0 && info(id)?.let {
         it.configure != null && it.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
     } == true
 
     fun reconfigure(activity: Activity, id: Int) {
-        runCatching { host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_RECONFIGURE, null) }
+        runCatching { configure(activity, id, REQUEST_RECONFIGURE) }
     }
+
+    fun configure(activity: Activity, id: Int, requestCode: Int) =
+        host.startAppWidgetConfigureActivityForResult(activity, id, 0, requestCode, configureOptions())
 
     fun bind(id: Int, info: AppWidgetProviderInfo): Boolean =
         manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)
@@ -144,3 +149,13 @@ class Widgets(context: Context) {
 }
 
 private const val REQUEST_RECONFIGURE = 13
+
+private fun configureOptions(): Bundle? = when {
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> ActivityOptions.makeBasic()
+        .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
+        .toBundle()
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> ActivityOptions.makeBasic()
+        .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        .toBundle()
+    else -> null
+}

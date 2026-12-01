@@ -89,7 +89,7 @@ class HomeActivity : ComponentActivity() {
         val widget = pending ?: return
         if (widget.info.configure == null) return place()
         runCatching {
-            container.widgets.host.startAppWidgetConfigureActivityForResult(this, widget.id, 0, REQUEST_CONFIGURE, null)
+            container.widgets.configure(this, widget.id, REQUEST_CONFIGURE)
         }.onFailure { place() }
     }
 

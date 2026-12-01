@@ -107,7 +107,7 @@ fun WidgetPicker(
                 )
             }
             groups.forEach { (app, list) ->
-                item(key = "h:$app") { SectionHeader(app, count = "${list.size}") }
+                item(key = "h:${list.first().provider.packageName}") { SectionHeader(app, count = "${list.size}") }
                 items(list, key = { it.provider.flattenToString() }) { info ->
                     val (sx, sy) = widgetSpan(info, cellWidthPx, cellHeightPx, columns, rows)
                     WidgetRow(info, "$sx × $sy") { onPick(info) }

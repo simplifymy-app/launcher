@@ -91,6 +91,8 @@ class ActionRunner(
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: ActivityNotFoundException) {
             toast(R.string.error_launch)
+        } catch (_: SecurityException) {
+            toast(R.string.error_launch)
         }
     }
 
