@@ -1,6 +1,7 @@
 package app.simplifymy.launcher.core.widgets
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -98,6 +99,14 @@ class Widgets(context: Context) {
 
     fun allocate(): Int = host.allocateAppWidgetId()
 
+    fun reconfigurable(id: Int): Boolean = info(id)?.let {
+        it.configure != null && it.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+    } == true
+
+    fun reconfigure(activity: Activity, id: Int) {
+        runCatching { host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_RECONFIGURE, null) }
+    }
+
     fun bind(id: Int, info: AppWidgetProviderInfo): Boolean =
         manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)
 
@@ -133,3 +142,5 @@ class Widgets(context: Context) {
         runCatching { manager.updateAppWidgetOptions(view.appWidgetId, options) }
     }
 }
+
+private const val REQUEST_RECONFIGURE = 13

@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -103,6 +104,7 @@ fun HomeScreen(viewModel: HomeViewModel, widgets: WidgetRequester) {
     val container = viewModel.container
     val scope = rememberCoroutineScope()
     val view = LocalView.current
+    val activity = LocalActivity.current
     val density = LocalDensity.current
     val touchSlop = LocalViewConfiguration.current.touchSlop
     val focusManager = LocalFocusManager.current
@@ -244,8 +246,14 @@ fun HomeScreen(viewModel: HomeViewModel, widgets: WidgetRequester) {
                 latestState.apps[item.app]?.let { app -> add(MenuAction(Icons.Edit, { edit = EditRequest.App(app) })) }
                 add(MenuAction(Icons.Hide, { viewModel.setHidden(key, true) }))
             } else {
-                if (item.isWidget) add(MenuAction(Icons.Resize, { resize = item }))
-                else add(MenuAction(Icons.Edit, { edit = EditRequest.Item(item) }))
+                if (item.isWidget) {
+                    add(MenuAction(Icons.Resize, { resize = item }))
+                    if (activity != null && container.widgets.reconfigurable(item.widgetId)) {
+                        add(MenuAction(Icons.Settings, { container.widgets.reconfigure(activity, item.widgetId) }))
+                    }
+                } else {
+                    add(MenuAction(Icons.Edit, { edit = EditRequest.Item(item) }))
+                }
                 add(MenuAction(Icons.Remove, { viewModel.remove(item) }))
             }
             if (key != null) add(MenuAction(Icons.Info, { container.actions.appInfo(key) }))
